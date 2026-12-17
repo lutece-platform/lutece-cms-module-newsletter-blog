@@ -1,0 +1,13 @@
+-- liquibase formatted sql
+--
+-- The blog template was inserted without identifier by init_db_newsletter_module_newsletter_blog.sql up to 2.0.0, so with the identifier 0
+-- that the newsletter refuses. update_db_newsletter_blog-1.0.3-2.0.0.sql fixes it, but it was added after 2.0.0 was released: a database
+-- installed at 2.0.0 (or upgraded to it) never runs it. This changeset gives the row the next free identifier, as that script does (the
+-- identifier 0 of a blog topic means no template and is left as it is). It names no column of the template file: plugin-newsletter renames template_file_key to template_name in
+-- an upgrade script that runs after this one (sql/plugins/newsletter/modules sorts before sql/plugins/newsletter/upgrade), or before it on
+-- a database already upgraded, so the column has either name here. It is marked as ran when no blog template has the identifier 0.
+--
+-- changeset newsletter-blog:update_db_newsletter_blog-2.0.0-2.1.0.sql
+-- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:1 SELECT COUNT(*) FROM newsletter_template WHERE id_template = 0 AND topic_type = 'NEWSLETTER_BLOG'
+UPDATE newsletter_template SET id_template = ( SELECT next_id FROM ( SELECT COALESCE( MAX( id_template ), 0 ) + 1 AS next_id FROM newsletter_template ) t ) WHERE id_template = 0 AND topic_type = 'NEWSLETTER_BLOG';
