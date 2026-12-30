@@ -56,6 +56,7 @@ import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.plugin.Plugin;
 import fr.paris.lutece.portal.service.plugin.PluginService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
+import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.util.ReferenceItem;
 import fr.paris.lutece.util.ReferenceList;
 import fr.paris.lutece.util.html.HtmlTemplate;
@@ -71,6 +72,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.spi.CDI;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -335,8 +337,9 @@ public class NewsletterBlogTopicService implements INewsletterTopicService
     {
         NewsLetter newsletter = NewsLetterHome.findByPrimaryKey( newsletterTopic.getIdNewsletter( ), getNewsletterPlugin( ) );
         NewsletterBlog newsletterDocument = NewsletterBlogHome.findByPrimaryKey( newsletterTopic.getId( ), getNewsletterDocumentPlugin( ) );
+        // without request given, the core takes the one of the thread: the screen that generates the newsletter
         return getNewsletterBlogService( ).generateDocumentsList( newsletterDocument, newsletterDocument.getIdTemplate( ), newsletter.getDateLastSending( ),
-                fr.paris.lutece.portal.service.util.AppPathService.getProdUrl( "" ), user, locale );
+                AppPathService.getProdUrl( (HttpServletRequest) null ), user, locale );
     }
 
     /**

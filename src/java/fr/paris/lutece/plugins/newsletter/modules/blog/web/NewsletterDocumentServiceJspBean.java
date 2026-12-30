@@ -111,6 +111,7 @@ public class NewsletterDocumentServiceJspBean extends InsertServiceJspBean imple
     private static final String LABEL_FRAGMENT_COMBO_ALL_DOCUMENT_LIST_ITEM = "module.newsletter.blog.documents.selection.lists.all";
     private static final String MESSAGE_NO_DOCUMENT_TEMPLATE = "module.newsletter.blog.message.noDocumentTemplate";
     private static final String MESSAGE_NO_DOCUMENT_CHOSEN = "module.newsletter.blog.message.noDocumentChosen";
+    private static final String MESSAGE_SITE_URL_UNKNOWN = "module.newsletter.blog.message.siteUrlUnknown";
     private static final String MESSAGE_DOCUMENT_TEMPLATE_MISSING = "module.newsletter.blog.message.documentTemplateMissing";
 
     private static final String CONSTANT_STRING_ZERO = "0";
@@ -206,7 +207,13 @@ public class NewsletterDocumentServiceJspBean extends InsertServiceJspBean imple
     {
         Plugin pluginNewsletter = PluginService.getPlugin( NewsletterPlugin.PLUGIN_NAME );
 
-        String strBaseUrl = AppPathService.getBaseUrl( request );
+        String strBaseUrl = AppPathService.getProdUrl( request );
+
+        if ( StringUtils.isBlank( strBaseUrl ) )
+        {
+            return AdminMessageService.getMessageUrl( request, MESSAGE_SITE_URL_UNKNOWN, AdminMessage.TYPE_STOP );
+        }
+
         String strInput = request.getParameter( PARAMETER_INPUT );
         Map<String, Object> model = new HashMap<>( );
         String strTemplateId = request.getParameter( PARAMETER_TEMPLATE_ID );
